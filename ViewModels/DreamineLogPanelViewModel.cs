@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Threading;
@@ -45,7 +46,7 @@ namespace Dreamine.Logging.Wpf.ViewModels
         /// <summary>
         /// Gets the log entries displayed by the log panel.
         /// </summary>
-        public ObservableCollection<DreamineLogEntry> Entries { get; } = new();
+        public ObservableCollection<DreamineLogEntry> Entries { get; } = new LogEntryCollection();
 
         /// <summary>
         /// Gets or sets whether the most recent entry is auto-selected.
@@ -100,7 +101,7 @@ namespace Dreamine.Logging.Wpf.ViewModels
         /// <param name="dispatcher">The WPF UI dispatcher wrapper.</param>
         public DreamineLogPanelViewModel(
             IDreamineLogStore logStore,
-            WpfLogUiDispatcher dispatcher)
+            ILogUiDispatcher dispatcher)
             : this(logStore, dispatcher, DefaultDisplayCapacity)
         {
         }
@@ -113,7 +114,7 @@ namespace Dreamine.Logging.Wpf.ViewModels
         /// <param name="displayCapacity">Maximum number of entries kept in <see cref="Entries"/>.</param>
         public DreamineLogPanelViewModel(
             IDreamineLogStore logStore,
-            WpfLogUiDispatcher dispatcher,
+            ILogUiDispatcher dispatcher,
             int displayCapacity)
         {
             _logStore = logStore ?? throw new ArgumentNullException(nameof(logStore));
@@ -201,11 +202,11 @@ namespace Dreamine.Logging.Wpf.ViewModels
                 lastAppended = entry;
             }
 
-            // Enforce display cap. Trim from the front.
+            // Enforce display cap. Trim from the front in one reset notification.
             var overflow = Entries.Count - _displayCapacity;
-            for (var i = 0; i < overflow; i++)
+            if (overflow > 0 && Entries is LogEntryCollection logEntries)
             {
-                Entries.RemoveAt(0);
+                logEntries.TrimStart(overflow);
             }
 
             if (lastAppended is not null)
@@ -222,6 +223,27 @@ namespace Dreamine.Logging.Wpf.ViewModels
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        private sealed class LogEntryCollection : ObservableCollection<DreamineLogEntry>
+        {
+            public void TrimStart(int count)
+            {
+                if (count <= 0)
+                {
+                    return;
+                }
+
+                int removeCount = Math.Min(count, Items.Count);
+                for (var i = 0; i < removeCount; i++)
+                {
+                    Items.RemoveAt(0);
+                }
+
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+                OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+                OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+            }
         }
     }
 }

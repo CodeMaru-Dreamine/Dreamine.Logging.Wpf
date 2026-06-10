@@ -13,6 +13,7 @@ namespace Dreamine.Logging.Wpf.Registration;
 /// </summary>
 public static class DreamineLoggingWpfRegistration
 {
+    private static readonly object SyncRoot = new();
     private static bool _isExitHandlerRegistered;
 
     /// <summary>
@@ -24,52 +25,55 @@ public static class DreamineLoggingWpfRegistration
         var options = new DreamineLoggingOptions();
         configure?.Invoke(options);
 
-        var asyncSink = DreamineLoggingRegistration.Register(copy =>
-        {
-            copy.Category = options.Category;
-            copy.LogDirectory = options.LogDirectory;
-            copy.StoreCapacity = options.StoreCapacity;
-            copy.QueueCapacity = options.QueueCapacity;
-            copy.DrainBatchSize = options.DrainBatchSize;
-            copy.FlushEveryWriteCount = options.FlushEveryWriteCount;
-            copy.ShutdownTimeout = options.ShutdownTimeout;
-        });
+        IAsyncDisposable shutdownHandle = DreamineLoggingRegistration.Register(options);
 
         DMContainer.RegisterSingleton<WpfLogUiDispatcher>(
             new WpfLogUiDispatcher());
+        DMContainer.RegisterSingleton<ILogUiDispatcher>(
+            DMContainer.Resolve<WpfLogUiDispatcher>());
 
         DMContainer.Register<DreamineLogPanelViewModel>(() =>
             new DreamineLogPanelViewModel(
                 DMContainer.Resolve<Dreamine.Logging.Interfaces.IDreamineLogStore>(),
-                DMContainer.Resolve<WpfLogUiDispatcher>()));
+                DMContainer.Resolve<ILogUiDispatcher>()));
 
-        RegisterShutdownHandler(asyncSink, options.ShutdownTimeout);
+        RegisterShutdownHandler(shutdownHandle);
     }
 
-    private static void RegisterShutdownHandler(
-        Dreamine.Logging.Sinks.AsyncQueueSink asyncSink,
-        TimeSpan shutdownTimeout)
+    /// <summary>
+    /// Resets static registration state for tests.
+    /// </summary>
+    public static void Reset()
     {
-        if (_isExitHandlerRegistered)
+        lock (SyncRoot)
         {
-            return;
+            _isExitHandlerRegistered = false;
         }
+    }
 
-        _isExitHandlerRegistered = true;
-
+    private static void RegisterShutdownHandler(IAsyncDisposable shutdownHandle)
+    {
         var app = Application.Current;
         if (app is null)
         {
             return;
         }
 
+        lock (SyncRoot)
+        {
+            if (_isExitHandlerRegistered)
+            {
+                return;
+            }
+
+            _isExitHandlerRegistered = true;
+        }
+
         app.Exit += (_, _) =>
         {
             try
             {
-                asyncSink.ShutdownAsync(shutdownTimeout)
-                         .GetAwaiter()
-                         .GetResult();
+                shutdownHandle.DisposeAsync().AsTask().GetAwaiter().GetResult();
             }
             catch
             {

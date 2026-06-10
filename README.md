@@ -97,11 +97,13 @@ The WPF package only needs the UI dispatcher and log panel view model registrati
 ```csharp
 DMContainer.RegisterSingleton<WpfLogUiDispatcher>(
     new WpfLogUiDispatcher());
+DMContainer.RegisterSingleton<ILogUiDispatcher>(
+    DMContainer.Resolve<WpfLogUiDispatcher>());
 
 DMContainer.Register<DreamineLogPanelViewModel>(() =>
     new DreamineLogPanelViewModel(
         DMContainer.Resolve<IDreamineLogStore>(),
-        DMContainer.Resolve<WpfLogUiDispatcher>()));
+        DMContainer.Resolve<ILogUiDispatcher>()));
 ```
 
 If a custom visible capacity is needed:
@@ -110,70 +112,44 @@ If a custom visible capacity is needed:
 DMContainer.Register<DreamineLogPanelViewModel>(() =>
     new DreamineLogPanelViewModel(
         DMContainer.Resolve<IDreamineLogStore>(),
-        DMContainer.Resolve<WpfLogUiDispatcher>(),
+        DMContainer.Resolve<ILogUiDispatcher>(),
         displayCapacity: 2000));
 ```
 
 ## Full Logging + WPF Registration Example
 
 ```csharp
-private static AsyncQueueSink? _asyncLogSink;
+private static IAsyncDisposable? _loggingShutdown;
 
 private static void RegisterLogging()
 {
-    var logStore = new InMemoryLogStore(capacity: 1000);
-    var formatter = new DreamineTextLogFormatter();
-
-    var textFileSink = new TextFileLogSink(
-        Path.Combine(AppContext.BaseDirectory, "Logs"),
-        formatter,
-        flushEveryWriteCount: 20);
-
-    var compositeSink = new CompositeLogSink(new IDreamineLogSink[]
+    _loggingShutdown = DreamineLoggingRegistration.Register(new DreamineLoggingOptions
     {
-        logStore,
-        textFileSink
+        Category = "SampleSmart",
+        LogDirectory = Path.Combine(AppContext.BaseDirectory, "Logs")
     });
 
-    _asyncLogSink = new AsyncQueueSink(
-        compositeSink,
-        capacity: 8192,
-        drainBatchSize: 256);
-
-    // Note: DreamineLogger currently has no (single sink, level, category)
-    // overload, so even a single sink is wrapped as IEnumerable<IDreamineLogSink>.
-    var logger = new DreamineLogger(
-        new IDreamineLogSink[] { _asyncLogSink },
-        DreamineLogLevel.Trace,
-        category: "SampleSmart");
-
-    DMContainer.RegisterSingleton(logStore);
-    DMContainer.RegisterSingleton<IDreamineLogStore>(logStore);
-    DMContainer.RegisterSingleton<IDreamineLogFormatter>(formatter);
-    DMContainer.RegisterSingleton<IDreamineLogSink>(_asyncLogSink);
-    DMContainer.RegisterSingleton<IDreamineLogger>(logger);
-
     DMContainer.RegisterSingleton<WpfLogUiDispatcher>(new WpfLogUiDispatcher());
+    DMContainer.RegisterSingleton<ILogUiDispatcher>(
+        DMContainer.Resolve<WpfLogUiDispatcher>());
 
     DMContainer.Register<DreamineLogPanelViewModel>(() =>
         new DreamineLogPanelViewModel(
             DMContainer.Resolve<IDreamineLogStore>(),
-            DMContainer.Resolve<WpfLogUiDispatcher>()));
+            DMContainer.Resolve<ILogUiDispatcher>()));
 }
 ```
 
 ## Shutdown
 
-When the logger uses `AsyncQueueSink`, drain pending logs on application shutdown.
+When the logger uses the async registration handle, dispose it on application shutdown.
 
 ```csharp
 protected override void OnExit(ExitEventArgs e)
 {
     try
     {
-        _asyncLogSink?.ShutdownAsync(TimeSpan.FromSeconds(2))
-                      .GetAwaiter()
-                      .GetResult();
+        _loggingShutdown?.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
     catch
     {

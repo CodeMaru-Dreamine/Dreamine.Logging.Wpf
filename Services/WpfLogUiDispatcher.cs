@@ -7,7 +7,7 @@ namespace Dreamine.Logging.Wpf.Services
     /// <summary>
     /// Provides UI thread dispatching for WPF log views.
     /// </summary>
-    public sealed class WpfLogUiDispatcher
+    public sealed class WpfLogUiDispatcher : ILogUiDispatcher
     {
         private readonly Dispatcher _dispatcher;
 

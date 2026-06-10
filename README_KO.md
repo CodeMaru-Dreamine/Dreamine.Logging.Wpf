@@ -97,11 +97,13 @@ WPF 패키지는 UI Dispatcher와 로그 패널 ViewModel만 등록하면 됩니
 ```csharp
 DMContainer.RegisterSingleton<WpfLogUiDispatcher>(
     new WpfLogUiDispatcher());
+DMContainer.RegisterSingleton<ILogUiDispatcher>(
+    DMContainer.Resolve<WpfLogUiDispatcher>());
 
 DMContainer.Register<DreamineLogPanelViewModel>(() =>
     new DreamineLogPanelViewModel(
         DMContainer.Resolve<IDreamineLogStore>(),
-        DMContainer.Resolve<WpfLogUiDispatcher>()));
+        DMContainer.Resolve<ILogUiDispatcher>()));
 ```
 
 표시 로그 개수를 별도로 조정하려면 다음처럼 등록합니다.
@@ -110,70 +112,44 @@ DMContainer.Register<DreamineLogPanelViewModel>(() =>
 DMContainer.Register<DreamineLogPanelViewModel>(() =>
     new DreamineLogPanelViewModel(
         DMContainer.Resolve<IDreamineLogStore>(),
-        DMContainer.Resolve<WpfLogUiDispatcher>(),
+        DMContainer.Resolve<ILogUiDispatcher>(),
         displayCapacity: 2000));
 ```
 
 ## Logging + WPF 전체 등록 예시
 
 ```csharp
-private static AsyncQueueSink? _asyncLogSink;
+private static IAsyncDisposable? _loggingShutdown;
 
 private static void RegisterLogging()
 {
-    var logStore = new InMemoryLogStore(capacity: 1000);
-    var formatter = new DreamineTextLogFormatter();
-
-    var textFileSink = new TextFileLogSink(
-        Path.Combine(AppContext.BaseDirectory, "Logs"),
-        formatter,
-        flushEveryWriteCount: 20);
-
-    var compositeSink = new CompositeLogSink(new IDreamineLogSink[]
+    _loggingShutdown = DreamineLoggingRegistration.Register(new DreamineLoggingOptions
     {
-        logStore,
-        textFileSink
+        Category = "SampleSmart",
+        LogDirectory = Path.Combine(AppContext.BaseDirectory, "Logs")
     });
 
-    _asyncLogSink = new AsyncQueueSink(
-        compositeSink,
-        capacity: 8192,
-        drainBatchSize: 256);
-
-    // Note: 현재 DreamineLogger는 단일 Sink + Level + Category 오버로드가 없으므로
-    // Sink 1개도 IEnumerable<IDreamineLogSink> 형태로 감싸 전달합니다.
-    var logger = new DreamineLogger(
-        new IDreamineLogSink[] { _asyncLogSink },
-        DreamineLogLevel.Trace,
-        category: "SampleSmart");
-
-    DMContainer.RegisterSingleton(logStore);
-    DMContainer.RegisterSingleton<IDreamineLogStore>(logStore);
-    DMContainer.RegisterSingleton<IDreamineLogFormatter>(formatter);
-    DMContainer.RegisterSingleton<IDreamineLogSink>(_asyncLogSink);
-    DMContainer.RegisterSingleton<IDreamineLogger>(logger);
-
     DMContainer.RegisterSingleton<WpfLogUiDispatcher>(new WpfLogUiDispatcher());
+    DMContainer.RegisterSingleton<ILogUiDispatcher>(
+        DMContainer.Resolve<WpfLogUiDispatcher>());
 
     DMContainer.Register<DreamineLogPanelViewModel>(() =>
         new DreamineLogPanelViewModel(
             DMContainer.Resolve<IDreamineLogStore>(),
-            DMContainer.Resolve<WpfLogUiDispatcher>()));
+            DMContainer.Resolve<ILogUiDispatcher>()));
 }
 ```
 
 ## 종료 처리
 
-Logger가 `AsyncQueueSink`를 사용할 경우 애플리케이션 종료 시 대기 로그를 비워야 합니다.
+비동기 등록 handle을 사용할 경우 애플리케이션 종료 시 dispose 하여 대기 로그를 비워야 합니다.
 
 ```csharp
 protected override void OnExit(ExitEventArgs e)
 {
     try
     {
-        _asyncLogSink?.ShutdownAsync(TimeSpan.FromSeconds(2))
-                      .GetAwaiter()
-                      .GetResult();
+        _loggingShutdown?.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
     catch
     {
