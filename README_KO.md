@@ -1,5 +1,20 @@
 # Dreamine.Logging.Wpf
 
+[![CI](https://github.com/CodeMaru-Dreamine/Dreamine.Logging.Wpf/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeMaru-Dreamine/Dreamine.Logging.Wpf/actions/workflows/ci.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=CodeMaru-Dreamine_Dreamine.Logging.Wpf&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=CodeMaru-Dreamine_Dreamine.Logging.Wpf)
+[![Security](https://sonarcloud.io/api/project_badges/measure?project=CodeMaru-Dreamine_Dreamine.Logging.Wpf&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=CodeMaru-Dreamine_Dreamine.Logging.Wpf)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=CodeMaru-Dreamine_Dreamine.Logging.Wpf&metric=coverage)](https://sonarcloud.io/summary/new_code?id=CodeMaru-Dreamine_Dreamine.Logging.Wpf)
+[![License](https://img.shields.io/github/license/CodeMaru-Dreamine/Dreamine.Logging.Wpf)](LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8-512BD4)](https://dotnet.microsoft.com/)
+[![WPF](https://img.shields.io/badge/WPF-0C54C2)](https://learn.microsoft.com/dotnet/desktop/wpf/)
+[![Visual Studio](https://img.shields.io/badge/Visual%20Studio-2022%20%7C%202026-5C2D91)](https://visualstudio.microsoft.com/)
+[![NuGet](https://img.shields.io/nuget/v/Dreamine.Logging.Wpf)](https://www.nuget.org/packages/Dreamine.Logging.Wpf)
+[![Downloads](https://img.shields.io/nuget/dt/Dreamine.Logging.Wpf)](https://www.nuget.org/packages/Dreamine.Logging.Wpf)
+[![문서](https://img.shields.io/badge/문서-dreamine.kr-2496ED)](https://dreamine.kr)
+[![가이드](https://img.shields.io/badge/가이드-dreamine.kr-2496ED)](https://dreamine.kr)
+[![플레이그라운드](https://img.shields.io/badge/플레이그라운드-dreamine.kr-7B2CBF)](https://dreamine.kr)
+[![도서](https://img.shields.io/badge/도서-실전%20MVVM%20아키텍처-111111)](https://dreamine.kr)
+
 Dreamine.Logging.Wpf는 Dreamine 애플리케이션을 위한 WPF 전용 로그 UI 패키지입니다.
 `Dreamine.Logging`의 로그 파이프라인을 WPF 화면에 연결하기 위해 로그 패널 View, 상한이 있는 로그 패널 ViewModel, 고빈도 로그 갱신에 적합한 UI Dispatcher Helper를 제공합니다.
 

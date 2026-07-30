@@ -1,5 +1,20 @@
 # Dreamine.Logging.Wpf
 
+[![CI](https://github.com/CodeMaru-Dreamine/Dreamine.Logging.Wpf/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeMaru-Dreamine/Dreamine.Logging.Wpf/actions/workflows/ci.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=CodeMaru-Dreamine_Dreamine.Logging.Wpf&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=CodeMaru-Dreamine_Dreamine.Logging.Wpf)
+[![Security](https://sonarcloud.io/api/project_badges/measure?project=CodeMaru-Dreamine_Dreamine.Logging.Wpf&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=CodeMaru-Dreamine_Dreamine.Logging.Wpf)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=CodeMaru-Dreamine_Dreamine.Logging.Wpf&metric=coverage)](https://sonarcloud.io/summary/new_code?id=CodeMaru-Dreamine_Dreamine.Logging.Wpf)
+[![License](https://img.shields.io/github/license/CodeMaru-Dreamine/Dreamine.Logging.Wpf)](LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8-512BD4)](https://dotnet.microsoft.com/)
+[![WPF](https://img.shields.io/badge/WPF-0C54C2)](https://learn.microsoft.com/dotnet/desktop/wpf/)
+[![Visual Studio](https://img.shields.io/badge/Visual%20Studio-2022%20%7C%202026-5C2D91)](https://visualstudio.microsoft.com/)
+[![NuGet](https://img.shields.io/nuget/v/Dreamine.Logging.Wpf)](https://www.nuget.org/packages/Dreamine.Logging.Wpf)
+[![Downloads](https://img.shields.io/nuget/dt/Dreamine.Logging.Wpf)](https://www.nuget.org/packages/Dreamine.Logging.Wpf)
+[![Docs](https://img.shields.io/badge/Docs-dreamine.kr-2496ED)](https://dreamine.kr)
+[![Guide](https://img.shields.io/badge/Guide-dreamine.kr-2496ED)](https://dreamine.kr)
+[![Playground](https://img.shields.io/badge/Playground-dreamine.kr-7B2CBF)](https://dreamine.kr)
+[![Book](https://img.shields.io/badge/Book-Practical%20MVVM%20Architecture-111111)](https://dreamine.kr)
+
 Dreamine.Logging.Wpf provides WPF-specific logging UI components for Dreamine applications.
 It connects `Dreamine.Logging` to WPF through a log panel view, a bounded log panel view model, and UI dispatcher helpers designed for high-frequency log updates.
 
